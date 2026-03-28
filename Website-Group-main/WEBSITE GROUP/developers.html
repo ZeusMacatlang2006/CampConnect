@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="developers.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <title>CampConnect Events - Team</title>
+</head>
+
+<body>
+<div class="main-layout">
+  
+  <!-- SIDEBAR (IDENTICAL TO HOME) -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="lpau_logo-removebg-preview.png" alt="LPAU" class="logo-img">
+      <h1>LPAU Events</h1>
+    </div>
+
+    <nav>
+      <a href="index.html" class="nav-item">
+        <i class="fas fa-home"></i> Dashboard
+      </a>
+      <a href="Events.html" class="nav-item">
+        <i class="fas fa-list"></i> All Events
+      </a>
+      <a href="calendar.html" class="nav-item">
+        <i class="fas fa-calendar"></i> Calendar
+      </a>
+      <a href="add event.html" class="nav-item primary">
+        <i class="fas fa-plus"></i> Add Event
+      </a>
+      <a href="developers.html" class="nav-item active">
+        <i class="fas fa-users"></i> Team
+      </a>
+      <a href="about.html" class="nav-item">
+        <i class="fas fa-info-circle"></i> About
+      </a>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <h1>Our Team</h1>
+        <span class="subtitle">Meet the developers behind CampConnect Events</span>
+      </div>
+      <div class="header-right">
+        <span class="current-date" id="currentDate"></span>
+      </div>
+    </header>
+
+    <!-- TEAM SECTION -->
+    <div class="team-section">
+      
+      <!-- INTRO -->
+      <div class="team-intro">
+        <div class="intro-content">
+          <i class="fas fa-code"></i>
+          <h2>Frontend Development Team</h2>
+          <p>Passionate developers who built this modern event management system for LSPU campus.</p>
+        </div>
+      </div>
+
+      <!-- TEAM GRID -->
+      <div class="team-grid">
+        
+        <!-- DEVELOPER 1 -->
+        <div class="team-card">
+          <div class="team-avatar">
+            <img src="494329337_1131355058753573_3394010703661730725_n.jpg" alt="Lujelle M. Violante">
+            <div class="avatar-overlay">
+              <i class="fas fa-user"></i>
+            </div>
+          </div>
+          <div class="team-info">
+            <h3>Lujelle M. Violante</h3>
+            <p class="role">Frontend Developer</p>
+            <div class="skills">
+              <span>HTML/CSS</span>
+              <span>JavaScript</span>
+            
+            </div>
+          </div>
+        </div>
+
+        <!-- DEVELOPER 2 -->
+        <div class="team-card">
+          <div class="team-avatar">
+            <img src="541169623_1116263783183470_2341235162748506193_n.png" alt="Zeus Macatlang">
+            <div class="avatar-overlay">
+              <i class="fas fa-user"></i>
+            </div>
+          </div>
+          <div class="team-info">
+            <h3>Zeus Macatlang</h3>
+            <p class="role">Frontend Developer</p>
+            <div class="skills">
+              <span>UI/UX Design</span>
+              <span>CSS</span>
+              <span>Animation</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEVELOPER 3 -->
+        <div class="team-card">
+          <div class="team-avatar">
+            <img src="Screenshot 2026-03-28 225141.png" alt="Jhon Mark Coronado">
+            <div class="avatar-overlay">
+              <i class="fas fa-user"></i>
+            </div>
+          </div>
+          <div class="team-info">
+            <h3>Jhon Mark Coronado</h3>
+            <p class="role">Frontend Developer</p>
+            <div class="skills">
+              <span>LocalStorage</span>
+              <span>Responsive Design</span>
+              <span>Modern CSS</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Current date
+  const date = new Date();
+  document.getElementById('currentDate').textContent = 
+    date.toLocaleDateString('en-US', { 
+      weekday: 'short', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+});
+</script>
+</body>
+</html>

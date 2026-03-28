@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="calendar.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <title>CampConnect Events - Calendar</title>
+</head>
+
+<body>
+<div class="main-layout">
+  
+  <!-- SIDEBAR (unchanged) -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="lpau_logo-removebg-preview.png" alt="LPAU" class="logo-img">
+      <h1>LPAU Events</h1>
+    </div>
+    <nav>
+      <a href="index.html" class="nav-item"><i class="fas fa-home"></i> Dashboard</a>
+      <a href="Events.html" class="nav-item"><i class="fas fa-list"></i> All Events</a>
+      <a href="calendar.html" class="nav-item active"><i class="fas fa-calendar"></i> Calendar</a>
+      <a href="add event.html" class="nav-item primary"><i class="fas fa-plus"></i> Add Event</a>
+      <a href="developers.html" class="nav-item"><i class="fas fa-users"></i> Team</a>
+      <a href="about.html" class="nav-item"><i class="fas fa-info-circle"></i> About</a>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <h1>Calendar</h1>
+        <span class="subtitle">CampConnect events overview</span>
+      </div>
+      <div class="header-right">
+        <span class="current-date" id="currentDate"></span>
+      </div>
+    </header>
+
+    <!-- CALENDAR STATS -->
+    <div class="dashboard-grid">
+      <div class="card stat-card">
+        <div class="card-icon"><i class="fas fa-calendar-week"></i></div>
+        <div class="card-content">
+          <span class="card-label">This Month</span>
+          <div class="card-number" id="monthEvents">0</div>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="card-icon today"><i class="fas fa-star"></i></div>
+        <div class="card-content">
+          <span class="card-label">Today</span>
+          <div class="card-number" id="todayEvents">0</div>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="card-icon upcoming"><i class="fas fa-calendar-day"></i></div>
+        <div class="card-content">
+          <span class="card-label">Upcoming</span>
+          <div class="card-number" id="upcomingEvents">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH NAVIGATION -->
+    <div class="card">
+      <div class="calendar-nav">
+        <button class="nav-btn" onclick="prevMonth()" title="Previous Month">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="month-display" id="currentMonth"></div>
+        <button class="nav-btn" onclick="nextMonth()" title="Next Month">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- CALENDAR GRID -->
+    <div class="card calendar-section">
+      <div class="calendar-grid" id="calendarGrid">
+        <!-- Calendar populated by JS -->
+      </div>
+    </div>
+
+    <!-- LEGEND -->
+    <div class="card legend-section">
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="legend-dot event-dot"></span>
+          <span>Events</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot today-dot"></span>
+          <span>Today</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot upcoming-dot"></span>
+          <span>Upcoming</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', initCalendar);
+
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+
+function initCalendar() {
+  const date = new Date();
+  document.getElementById('currentDate').textContent = 
+    date.toLocaleDateString('en-US', { 
+      weekday: 'short', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+
+  renderCalendar();
+  updateStats();
+}
+
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderCalendar() {
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const today = new Date();
+  
+  let calendarHTML = `
+    <div class="calendar-weekdays">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+      <span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="calendar-days">
+  `;
+  
+  for (let i = 0; i < firstDay; i++) {
+    calendarHTML += '<div class="calendar-day empty"></div>';
+  }
+  
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(currentYear, currentMonth, day);
+    const dateStr = date.toISOString().split('T')[0];
+    const isToday = dateStr === today.toISOString().split('T')[0];
+    const dayClass = `calendar-day${isToday ? ' today' : ''}`;
+    calendarHTML += `<div class="${dayClass}" data-date="${dateStr}">${day}</div>`;
+  }
+  
+  const totalCells = firstDay + daysInMonth;
+  const remainingCells = (6 * 7) - totalCells;
+  for (let i = 0; i < remainingCells; i++) {
+    calendarHTML += '<div class="calendar-day empty"></div>';
+  }
+  
+  calendarHTML += '</div>';
+  document.getElementById('calendarGrid').innerHTML = calendarHTML;
+  document.getElementById('currentMonth').textContent = `${months[currentMonth]} ${currentYear}`;
+  
+  highlightEvents();
+}
+
+function nextMonth() {
+  currentMonth = (currentMonth + 1) % 12;
+  if (currentMonth === 0) currentYear++;
+  renderCalendar();
+  updateStats();
+}
+
+function prevMonth() {
+  currentMonth = (currentMonth - 1 + 12) % 12;
+  if (currentMonth === 11) currentYear--;
+  renderCalendar();
+  updateStats();
+}
+
+function updateStats() {
+  const events = getEvents();
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+  
+  const monthEvents = events.filter(e => {
+    const eventDate = new Date(e.date);
+    return eventDate.getFullYear() === currentYear && eventDate.getMonth() === currentMonth;
+  });
+  document.getElementById('monthEvents').textContent = monthEvents.length;
+  
+  const todayEventsCount = events.filter(e => {
+    const eventDate = new Date(e.date);
+    return eventDate.toISOString().split('T')[0] === todayStr;
+  }).length;
+  document.getElementById('todayEvents').textContent = todayEventsCount;
+  
+  const upcoming = events.filter(e => {
+    const eventDate = new Date(e.date);
+    return eventDate >= today && eventDate <= new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+  }).length;
+  document.getElementById('upcomingEvents').textContent = upcoming;
+}
+
+function getEvents() {
+  return JSON.parse(localStorage.getItem('events')) || [];
+}
+
+function highlightEvents() {
+  const events = getEvents();
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+  
+  events.forEach(event => {
+    const eventDate = new Date(event.date);
+    const eventDateStr = eventDate.toISOString().split('T')[0];
+    
+    const dayEl = document.querySelector(`[data-date="${eventDateStr}"]`);
+    
+    if (dayEl && !dayEl.classList.contains('empty')) {
+      dayEl.classList.add('has-event');
+      dayEl.title = `${event.name}\n${event.time || 'All Day'}`;
+      
+      if (eventDateStr === todayStr) {
+        dayEl.classList.add('today');
+      } else if (eventDate > today) {
+        dayEl.classList.add('upcoming');
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

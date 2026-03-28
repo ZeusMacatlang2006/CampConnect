@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="home.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <title>CampConnect Events Dashboard</title>
+</head>
+
+<body>
+<div class="main-layout">
+  
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="lpau_logo-removebg-preview.png" alt="LPAU" class="logo-img">
+      <h1>Camp Connect</h1>
+    </div>
+
+    <nav>
+      <a href="home.html" class="nav-item active">
+        <i class="fas fa-home"></i> Dashboard
+      </a>
+      <a href="Events.html" class="nav-item">
+        <i class="fas fa-list"></i> All Events
+      </a>
+      <a href="calendar.html" class="nav-item">
+        <i class="fas fa-calendar"></i> Calendar
+      </a>
+      <a href="add event.html" class="nav-item primary">
+        <i class="fas fa-plus"></i> Add Event
+      </a>
+      <a href="developers.html" class="nav-item">
+        <i class="fas fa-users"></i> Team
+      </a>
+      <a href="about.html" class="nav-item">
+        <i class="fas fa-info-circle"></i> About
+      </a>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <h1>Dashboard</h1>
+        <span class="subtitle">Welcome to CampConnect</span>
+      </div>
+      <div class="header-right">
+        <span class="current-date" id="currentDate"></span>
+      </div>
+    </header>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="dashboard-grid">
+      
+      <!-- TOTAL EVENTS -->
+      <div class="card stat-card">
+        <div class="card-icon">
+          <i class="fas fa-calendar-day"></i>
+        </div>
+        <div class="card-content">
+          <span class="card-label">Total Events</span>
+          <div class="card-number" id="totalEvents">0</div>
+        </div>
+      </div>
+
+      <!-- TODAY'S EVENTS -->
+      <div class="card stat-card">
+        <div class="card-icon today">
+          <i class="fas fa-star"></i>
+        </div>
+        <div class="card-content">
+          <span class="card-label">Today</span>
+          <div class="card-number" id="todayEvents">0</div>
+        </div>
+      </div>
+
+      <!-- UPCOMING -->
+      <div class="card stat-card">
+        <div class="card-icon upcoming">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="card-content">
+          <span class="card-label">Next 7 Days</span>
+          <div class="card-number" id="upcomingEvents">0</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RECENT EVENTS -->
+    <div class="card recent-section">
+      <div class="section-header">
+        <h2>Recent Events</h2>
+        <a href="Events.html" class="view-all">View All →</a>
+      </div>
+      <div class="recent-list" id="recentEvents">
+        <div class="empty-state">
+          <i class="fas fa-calendar-plus"></i>
+          <span>Add your first event</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', initDashboard);
+
+function initDashboard() {
+  // Current date
+  const date = new Date();
+  document.getElementById('currentDate').textContent = 
+    date.toLocaleDateString('en-US', { 
+      weekday: 'short', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+
+  updateStats();
+}
+
+function updateStats() {
+  const events = JSON.parse(localStorage.getItem('events')) || [];
+  
+  // Stats
+  document.getElementById('totalEvents').textContent = events.length;
+  
+  const today = new Date().toDateString();
+  const todayEvents = events.filter(e => new Date(e.date).toDateString() === today).length;
+  document.getElementById('todayEvents').textContent = todayEvents;
+  
+  const upcoming = events.filter(e => {
+    const eventDate = new Date(e.date);
+    return eventDate >= new Date() && eventDate <= new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  }).length;
+  document.getElementById('upcomingEvents').textContent = upcoming;
+
+  // Recent events
+  const recent = events
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 4);
+
+  const recentEl = document.getElementById('recentEvents');
+  if (recent.length === 0) {
+    recentEl.innerHTML = '<div class="empty-state"><i class="fas fa-calendar-plus"></i><span>Add your first event</span></div>';
+  } else {
+    recentEl.innerHTML = recent.map(event => `
+      <div class="recent-item">
+        <div class="recent-info">
+          <h4>${event.name}</h4>
+          <div class="recent-meta">
+            <span>${event.date} • ${event.time}</span>
+            <span>${event.org}</span>
+          </div>
+        </div>
+        <div class="recent-date">${getRelativeDate(event.date)}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function getRelativeDate(dateStr) {
+  const date = new Date(dateStr);
+  const today = new Date().toDateString();
+  if (date.toDateString() === today) return 'TODAY';
+  if (date.getTime() < Date.now()) return 'PAST';
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+</script>
+</body>
+</html>
